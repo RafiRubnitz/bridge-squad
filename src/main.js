@@ -40,161 +40,222 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8fd3ff);
-scene.fog = new THREE.Fog(0x8fd3ff, 55, 125);
+scene.background = new THREE.Color(0x173f66);
+scene.fog = new THREE.Fog(0x173f66, 48, 118);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 220);
-const cameraBase = new THREE.Vector3(0, 13.5, 18);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 240);
+const cameraBase = new THREE.Vector3(0, 20, 14.5);
 camera.position.copy(cameraBase);
-camera.lookAt(0, 0, -10);
+camera.lookAt(0, 0, -9);
 
-scene.add(new THREE.HemisphereLight(0xd8f3ff, 0x5f7a4d, 1.15));
-const sun = new THREE.DirectionalLight(0xffffff, 2.8);
-sun.position.set(9, 18, 7);
+scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x2c3a55, 1.05));
+const sun = new THREE.DirectionalLight(0xfff1d6, 3.0);
+sun.position.set(-9, 22, 8);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -16;
-sun.shadow.camera.right = 16;
-sun.shadow.camera.top = 24;
-sun.shadow.camera.bottom = -24;
+sun.shadow.camera.left = -17;
+sun.shadow.camera.right = 17;
+sun.shadow.camera.top = 26;
+sun.shadow.camera.bottom = -26;
 sun.shadow.camera.near = 1;
-sun.shadow.camera.far = 55;
+sun.shadow.camera.far = 60;
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 sun.target.position.set(0, 0, -12);
 
-const materials = {
-  blue: new THREE.MeshStandardMaterial({ color: 0x1479e8, roughness: 0.55 }),
-  blueDark: new THREE.MeshStandardMaterial({ color: 0x0b4fa3, roughness: 0.6 }),
-  red: new THREE.MeshStandardMaterial({ color: 0xe9283e, roughness: 0.58 }),
-  redDark: new THREE.MeshStandardMaterial({ color: 0x8f1024, roughness: 0.65 }),
-  skin: new THREE.MeshStandardMaterial({ color: 0xffc79a, roughness: 0.7 }),
-  gun: new THREE.MeshStandardMaterial({ color: 0x26313d, roughness: 0.45, metalness: 0.25 }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x9a6335, roughness: 0.85 }),
-  woodDark: new THREE.MeshStandardMaterial({ color: 0x68401f, roughness: 0.9 }),
-  gold: new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.38, metalness: 0.18 }),
-  barrelBlue: new THREE.MeshStandardMaterial({ color: 0x1683ff, roughness: 0.48 }),
-  barrelGold: new THREE.MeshStandardMaterial({ color: 0xffa703, roughness: 0.42 }),
-  white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 }),
-  green: new THREE.MeshStandardMaterial({ color: 0x2e9e57, roughness: 0.85 }),
-  trunk: new THREE.MeshStandardMaterial({ color: 0x79512e, roughness: 0.95 }),
-  rock: new THREE.MeshStandardMaterial({ color: 0x7d8b96, roughness: 0.95, flatShading: true }),
-  water: new THREE.MeshStandardMaterial({ color: 0x1598c9, roughness: 0.28, metalness: 0.05 }),
-  bullet: new THREE.MeshBasicMaterial({ color: 0xfff36b }),
-};
-
-function makeDeckTexture() {
+function canvasTexture(draw, repeatX = 1, repeatY = 1) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const g = c.getContext('2d');
-  g.fillStyle = '#b9824e';
-  g.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 8; y++) {
-    g.fillStyle = y % 2 ? '#aa7440' : '#c18a52';
-    g.fillRect(0, y * 64, 512, 62);
-    g.fillStyle = 'rgba(80,45,18,.55)';
-    g.fillRect(0, y * 64 + 61, 512, 3);
-    for (let x = 0; x < 5; x++) {
-      g.fillStyle = 'rgba(90,52,20,.18)';
-      g.fillRect(x * 128 + ((y * 37) % 70), y * 64 + 12, 72, 3);
-    }
-  }
-  g.fillStyle = 'rgba(255,255,255,.72)';
-  g.fillRect(248, 0, 16, 512);
+  c.width = c.height = 512;
+  draw(c.getContext('2d'));
   const texture = new THREE.CanvasTexture(c);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(1, 18);
+  texture.repeat.set(repeatX, repeatY);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
 }
 
-const deckTexture = makeDeckTexture();
+const deckTexture = canvasTexture((g) => {
+  g.fillStyle = '#e9e1d1';
+  g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 2; x++) {
+      g.fillStyle = (x + y) % 2 ? '#e3dac7' : '#ede4d3';
+      g.fillRect(x * 256, y * 128, 256, 128);
+    }
+  }
+  g.strokeStyle = 'rgba(140,126,102,.65)';
+  g.lineWidth = 3;
+  for (let y = 0; y <= 4; y++) { g.beginPath(); g.moveTo(0, y * 128); g.lineTo(512, y * 128); g.stroke(); }
+  for (let x = 0; x <= 2; x++) { g.beginPath(); g.moveTo(x * 256, 0); g.lineTo(x * 256, 512); g.stroke(); }
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = `rgba(160,148,124,${0.05 + Math.random() * 0.1})`;
+    g.fillRect(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 14, 2);
+  }
+}, 1, 30);
+
+const waterTexture = canvasTexture((g) => {
+  g.fillStyle = '#0b2f55';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 240; i++) {
+    g.fillStyle = `rgba(120,180,230,${0.04 + Math.random() * 0.13})`;
+    const w = 12 + Math.random() * 46;
+    g.fillRect(Math.random() * 512, Math.random() * 512, w, 2);
+  }
+}, 10, 10);
+
+const barrelTexture = canvasTexture((g) => {
+  g.fillStyle = '#c97a2e';
+  g.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 8; x++) {
+    g.fillStyle = x % 2 ? '#bd6f27' : '#d58536';
+    g.fillRect(x * 64, 0, 64, 512);
+    g.fillStyle = 'rgba(90,45,10,.65)';
+    g.fillRect(x * 64, 0, 4, 512);
+    for (let i = 0; i < 7; i++) {
+      g.fillStyle = 'rgba(120,62,16,.28)';
+      g.fillRect(x * 64 + 8 + Math.random() * 44, Math.random() * 512, 3, 34 + Math.random() * 70);
+    }
+  }
+}, 2, 1);
+
+const materials = {
+  blue: new THREE.MeshStandardMaterial({ color: 0x1b8fe8, roughness: 0.5 }),
+  blueDark: new THREE.MeshStandardMaterial({ color: 0x0d5fc0, roughness: 0.55 }),
+  cape: new THREE.MeshStandardMaterial({ color: 0x1593e6, roughness: 0.62 }),
+  silver: new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.32, metalness: 0.55 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x9fb4c4, roughness: 0.4, metalness: 0.5 }),
+  red: new THREE.MeshStandardMaterial({ color: 0xe51f38, roughness: 0.55 }),
+  redDark: new THREE.MeshStandardMaterial({ color: 0xa30f27, roughness: 0.6 }),
+  demon: new THREE.MeshStandardMaterial({ color: 0xd81f33, roughness: 0.62 }),
+  mane: new THREE.MeshStandardMaterial({ color: 0x1c1a20, roughness: 0.9, flatShading: true }),
+  skin: new THREE.MeshStandardMaterial({ color: 0xffc79a, roughness: 0.7 }),
+  mask: new THREE.MeshStandardMaterial({ color: 0xfff6ec, roughness: 0.5 }),
+  gun: new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.45, metalness: 0.3 }),
+  leather: new THREE.MeshStandardMaterial({ color: 0x8a5426, roughness: 0.8 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x9a6335, roughness: 0.85 }),
+  woodDark: new THREE.MeshStandardMaterial({ color: 0x5d3a1c, roughness: 0.9 }),
+  barrelWood: new THREE.MeshStandardMaterial({ map: barrelTexture, roughness: 0.78 }),
+  barrelEnd: new THREE.MeshStandardMaterial({ color: 0xe08a34, roughness: 0.8 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.35, metalness: 0.35 }),
+  goldDark: new THREE.MeshStandardMaterial({ color: 0xc47f12, roughness: 0.45, metalness: 0.3 }),
+  barrelBlue: new THREE.MeshStandardMaterial({ color: 0x1683ff, roughness: 0.48 }),
+  barrelGold: new THREE.MeshStandardMaterial({ color: 0xffa703, roughness: 0.42 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }),
+  stone: new THREE.MeshStandardMaterial({ color: 0x8b9096, roughness: 0.92, flatShading: true }),
+  stoneDark: new THREE.MeshStandardMaterial({ color: 0x646a72, roughness: 0.95, flatShading: true }),
+  stoneLight: new THREE.MeshStandardMaterial({ color: 0xa8adb2, roughness: 0.9, flatShading: true }),
+  water: new THREE.MeshStandardMaterial({ map: waterTexture, roughness: 0.32, metalness: 0.08 }),
+  bullet: new THREE.MeshBasicMaterial({ color: 0xff7a00 }),
+  glowRed: new THREE.MeshBasicMaterial({ color: 0xff2a2a }),
+};
+
 const deck = new THREE.Mesh(
-  new THREE.PlaneGeometry(10.6, 190),
-  new THREE.MeshStandardMaterial({ map: deckTexture, roughness: 0.88 }),
+  new THREE.PlaneGeometry(10.8, 200),
+  new THREE.MeshStandardMaterial({ map: deckTexture, roughness: 0.94 }),
 );
 deck.rotation.x = -Math.PI / 2;
-deck.position.set(0, 0, -62);
+deck.position.set(0, 0, -64);
 deck.receiveShadow = true;
 scene.add(deck);
 
-const water = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), materials.water);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(320, 260), materials.water);
 water.rotation.x = -Math.PI / 2;
-water.position.set(0, -2.4, -70);
+water.position.set(0, -3.4, -72);
 scene.add(water);
 
 for (const side of [-1, 1]) {
-  const bank = new THREE.Mesh(new THREE.PlaneGeometry(30, 210), new THREE.MeshStandardMaterial({ color: 0x58b368, roughness: 0.95 }));
-  bank.rotation.x = -Math.PI / 2;
-  bank.position.set(side * 21.5, -0.92, -68);
-  bank.receiveShadow = true;
-  scene.add(bank);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.4, 200), materials.stoneDark);
+  wall.position.set(side * 5.85, -1.55, -64);
+  scene.add(wall);
+  const parapet = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.62, 200), materials.stone);
+  parapet.position.set(side * 5.35, 0.31, -64);
+  parapet.castShadow = true;
+  parapet.receiveShadow = true;
+  scene.add(parapet);
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 200), materials.stoneLight);
+  trim.position.set(side * 5.35, 0.68, -64);
+  scene.add(trim);
 }
 
-for (const side of [-1, 1]) {
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 190), materials.woodDark);
-  rail.position.set(side * 5.15, 1.05, -62);
-  rail.castShadow = true;
-  scene.add(rail);
-  const lowerRail = rail.clone();
-  lowerRail.position.y = 0.55;
-  scene.add(lowerRail);
-}
-
-const postMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 1.25, 0.24), materials.wood, 64);
+const postMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.78, 0.58, 1.05), materials.stone, 72);
 postMesh.castShadow = true;
+postMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 scene.add(postMesh);
 
+// Spiral barrel towers flanking the bridge, as in the reference video.
 const scenery = [];
-function addScenery() {
-  const treeTop = new THREE.ConeGeometry(1.25, 3.2, 7);
-  const trunkGeo = new THREE.CylinderGeometry(0.22, 0.3, 1.2, 6);
-  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-  for (let i = 0; i < 24; i++) {
-    const group = new THREE.Group();
-    const side = i % 2 ? 1 : -1;
-    if (i % 4 === 3) {
-      const rock = new THREE.Mesh(rockGeo, materials.rock);
-      rock.scale.setScalar(0.8 + Math.random() * 1.5);
-      rock.position.y = -0.4;
-      
-      group.add(rock);
-    } else {
-      const trunk = new THREE.Mesh(trunkGeo, materials.trunk);
-      trunk.position.y = 0.2;
-      const top = new THREE.Mesh(treeTop, materials.green);
-      top.position.y = 2.25;
-      
-      group.add(trunk, top);
-      group.scale.setScalar(0.85 + Math.random() * 0.9);
+const towerBarrelGeo = new THREE.CylinderGeometry(0.44, 0.44, 1.0, 12);
+function makeTower(side, z) {
+  const group = new THREE.Group();
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 9.6, 18), materials.stoneDark);
+  core.position.y = 3.4;
+  core.castShadow = true;
+  group.add(core);
+  const barrelTransforms = [];
+  const tiers = [
+    { y: 1.15, r: 3.25 },
+    { y: 3.75, r: 3.0 },
+    { y: 6.35, r: 2.72 },
+    { y: 8.85, r: 2.42 },
+  ];
+  for (const tier of tiers) {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(tier.r, tier.r * 0.94, 0.34, 26), materials.stoneLight);
+    disc.position.y = tier.y;
+    disc.castShadow = true;
+    disc.receiveShadow = true;
+    group.add(disc);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.17, 8, 36), materials.stoneDark);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = tier.y + 0.18;
+    group.add(rim);
+    const count = 9;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + tier.y;
+      barrelTransforms.push({
+        x: Math.cos(angle) * (tier.r - 0.62),
+        y: tier.y + 0.62,
+        z: Math.sin(angle) * (tier.r - 0.62),
+        angle,
+      });
     }
-    group.position.set(side * (8 + Math.random() * 13), -0.7, 18 - i * 5.4 - Math.random() * 3);
-    scene.add(group);
-    scenery.push(group);
   }
-  for (let i = 0; i < 7; i++) {
-    const mountain = new THREE.Mesh(new THREE.ConeGeometry(13 + Math.random() * 9, 18 + Math.random() * 12, 6), materials.rock);
-    mountain.position.set((i % 2 ? 1 : -1) * (44 + Math.random() * 24), 2, -45 - i * 18);
-    scene.add(mountain);
-    scenery.push(mountain);
-  }
-  for (let i = 0; i < 8; i++) {
-    const cloud = new THREE.Group();
-    for (let j = 0; j < 3; j++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(1.4 + Math.random(), 10, 7), materials.white);
-      puff.position.set(j * 1.7 - 2.4, Math.random() * 0.5, Math.random());
-      puff.scale.y = 0.55;
-      cloud.add(puff);
-    }
-    cloud.position.set(-30 + Math.random() * 60, 20 + Math.random() * 8, -45 - i * 13);
-    scene.add(cloud);
-    scenery.push(cloud);
-  }
+  const barrelsMesh = new THREE.InstancedMesh(towerBarrelGeo, materials.barrelWood, barrelTransforms.length);
+  const m = new THREE.Object3D();
+  const up = new THREE.Vector3(0, 1, 0);
+  barrelTransforms.forEach((t, i) => {
+    m.position.set(t.x, t.y, t.z);
+    m.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(t.angle), 0, Math.sin(t.angle)));
+    m.scale.setScalar(1);
+    m.updateMatrix();
+    barrelsMesh.setMatrixAt(i, m.matrix);
+  });
+  barrelsMesh.castShadow = true;
+  group.add(barrelsMesh);
+  // Sloped chute from the tower base down to the bridge edge.
+  const chute = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 1.5), materials.stone);
+  chute.position.set(-side * 3.4, 0.55, 2.2);
+  chute.rotation.z = side * 0.24;
+  chute.castShadow = true;
+  group.add(chute);
+  const plaqueGold = makeLabel('+99', '#5d3400', 'rgba(255,190,20,.96)');
+  plaqueGold.sprite.scale.set(2.3, 1.15, 1);
+  plaqueGold.sprite.position.set(-side * 2.5, 7.6, 1.4);
+  group.add(plaqueGold.sprite);
+  const plaqueBlue = makeLabel('+1', '#ffffff', 'rgba(20,130,255,.96)');
+  plaqueBlue.sprite.scale.set(2.0, 1.0, 1);
+  plaqueBlue.sprite.position.set(-side * 2.7, 4.9, 1.5);
+  group.add(plaqueBlue.sprite);
+  group.position.set(side * 8.35, -0.6, z);
+  scene.add(group);
+  scenery.push(group);
+  return group;
 }
-addScenery();
+for (const z of [-16, -62, -108]) {
+  makeTower(-1, z);
+  makeTower(1, z - 7);
+}
 
 function makeLabel(text, color = '#ffffff', background = 'rgba(8,45,90,.72)') {
   const canvasEl = document.createElement('canvas');
@@ -208,17 +269,23 @@ function makeLabel(text, color = '#ffffff', background = 'rgba(8,45,90,.72)') {
   const draw = (nextText, nextColor = color, nextBackground = background) => {
     const g = canvasEl.getContext('2d');
     g.clearRect(0, 0, 384, 192);
-    g.fillStyle = nextBackground;
-    g.beginPath();
-    g.roundRect(18, 28, 348, 118, 34);
-    g.fill();
-    g.lineWidth = 7;
-    g.strokeStyle = 'rgba(255,255,255,.9)';
-    g.stroke();
+    if (nextBackground !== 'rgba(0,0,0,0)') {
+      g.fillStyle = nextBackground;
+      g.beginPath();
+      g.roundRect(18, 28, 348, 118, 30);
+      g.fill();
+      g.lineWidth = 8;
+      g.strokeStyle = 'rgba(255,255,255,.95)';
+      g.stroke();
+    } else {
+      g.lineWidth = 10;
+      g.strokeStyle = 'rgba(60,30,0,.85)';
+    }
     g.fillStyle = nextColor;
-    g.font = '900 62px system-ui, sans-serif';
+    g.font = '900 74px system-ui, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    if (nextBackground === 'rgba(0,0,0,0)') g.strokeText(nextText, 192, 89, 330);
     g.fillText(nextText, 192, 89, 330);
     texture.needsUpdate = true;
   };
@@ -298,38 +365,54 @@ const input = { keys: new Set(), dragging: false, pointerId: null, startClientX:
 
 function formationPositions(count) {
   const visible = Math.min(Math.max(1, Math.round(count)), MAX_VISUAL_UNITS);
-  const cols = Math.min(13, Math.max(3, Math.ceil(Math.sqrt(visible * 1.55))));
-  const rows = Math.ceil(visible / cols);
   const positions = [];
   for (let i = 0; i < visible; i++) {
-    const row = Math.floor(i / cols);
-    const inRow = Math.min(cols, visible - row * cols);
-    const col = i % cols;
+    const r = 0.30 * Math.sqrt(i);
+    const angle = i * 2.39996;
     positions.push({
-      x: (col - (inRow - 1) / 2) * 0.58,
-      z: 5.4 + row * 0.58 - Math.min(2.2, rows * 0.16),
-      row,
-      col,
+      x: Math.cos(angle) * r,
+      z: 5.3 + Math.sin(angle) * r * 0.92,
+      row: i,
+      col: 0,
     });
   }
-  return { positions, halfWidth: Math.max(0.6, ((cols - 1) * 0.58) / 2 + 0.35) };
+  const radius = visible > 1 ? 0.30 * Math.sqrt(visible - 1) : 0;
+  return { positions, halfWidth: Math.max(0.55, radius + 0.4), radius };
 }
 
-function createUnitMeshes(bodyMaterial, count) {
-  const body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.28, 0.55, 4, 9), bodyMaterial, count);
-  const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 12, 9), materials.skin, count);
-  const gun = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.13, 0.78), materials.gun, count);
-  body.castShadow = head.castShadow = true;
-  body.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  head.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  gun.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  scene.add(body, head, gun);
-  return { body, head, gun };
+function instancedPart(geometry, material, count, shadow = true) {
+  const mesh = new THREE.InstancedMesh(geometry, material, count);
+  mesh.castShadow = shadow;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(mesh);
+  return mesh;
 }
 
-const playerMeshes = createUnitMeshes(materials.blue, MAX_VISUAL_UNITS);
-const enemyMeshes = createUnitMeshes(materials.red, MAX_VISUAL_UNITS);
-const bulletMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 8, 6), materials.bullet, 260);
+function createKnightMeshes(count) {
+  return {
+    cape: instancedPart(new THREE.ConeGeometry(0.52, 1.25, 9), materials.cape, count),
+    torso: instancedPart(new THREE.CapsuleGeometry(0.25, 0.42, 4, 10), materials.silver, count),
+    helmet: instancedPart(new THREE.SphereGeometry(0.25, 14, 11), materials.blue, count),
+    plume: instancedPart(new THREE.BoxGeometry(0.16, 0.27, 0.5), materials.white, count),
+    shield: instancedPart(new THREE.BoxGeometry(0.46, 0.62, 0.09), materials.blue, count),
+    stock: instancedPart(new THREE.BoxGeometry(0.12, 0.13, 0.92), materials.leather, count, false),
+    bow: instancedPart(new THREE.TorusGeometry(0.5, 0.06, 6, 14, Math.PI), materials.leather, count, false),
+  };
+}
+
+function createEnemyMeshes(count) {
+  return {
+    robe: instancedPart(new THREE.ConeGeometry(0.44, 1.12, 9), materials.red, count),
+    hood: instancedPart(new THREE.SphereGeometry(0.3, 13, 10), materials.redDark, count),
+    mask: instancedPart(new THREE.SphereGeometry(0.2, 12, 9), materials.mask, count, false),
+    mouth: instancedPart(new THREE.BoxGeometry(0.2, 0.05, 0.04), materials.gun, count, false),
+    spear: instancedPart(new THREE.BoxGeometry(0.055, 0.055, 1.05), materials.gun, count, false),
+  };
+}
+
+const playerMeshes = createKnightMeshes(MAX_VISUAL_UNITS);
+const enemyMeshes = createEnemyMeshes(MAX_VISUAL_UNITS);
+const bulletMesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.075, 0.85, 3, 7), materials.bullet, 280);
 bulletMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 scene.add(bulletMesh);
 const particleMesh = new THREE.InstancedMesh(
@@ -402,34 +485,52 @@ function feedback(tier, position, color) {
   if (position) burst(position, color, tier === 'large' ? 34 : tier === 'medium' ? 14 : 5, tier === 'large' ? 6 : 4);
 }
 
-function makeBarrel({ x, kind, label, hp, reward }) {
+function makeWoodenBarrel(scale = 1) {
   const group = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.78, 0.86, 1.55, 18),
-    kind === 'soldiers' ? materials.barrelBlue : materials.barrelGold,
-  );
-  body.position.y = 0.8;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.12, 18), materials.barrelWood);
+  body.rotation.x = Math.PI / 2;
   body.castShadow = true;
   group.add(body);
-  for (const y of [0.28, 0.82, 1.36]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.07, 8, 24), materials.white);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = y;
-    group.add(ring);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(0.62, 22), materials.barrelEnd);
+  cap.position.z = 0.57;
+  group.add(cap);
+  const capRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.055, 7, 24), materials.woodDark);
+  capRing.position.z = 0.58;
+  group.add(capRing);
+  const capCore = new THREE.Mesh(new THREE.CircleGeometry(0.2, 16), materials.woodDark);
+  capCore.position.z = 0.585;
+  group.add(capCore);
+  for (const z of [-0.38, 0.38]) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.05, 7, 26), materials.gun);
+    band.position.z = z;
+    group.add(band);
   }
-  const spiral = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.09, 8, 28), materials.white);
-  spiral.position.set(0, 0.86, -0.82);
-  group.add(spiral);
-  const labelObj = makeLabel(label, '#ffffff', kind === 'soldiers' ? 'rgba(0,86,190,.78)' : 'rgba(154,82,0,.82)');
-  labelObj.sprite.position.y = 2.55;
+  group.scale.setScalar(scale);
+  return group;
+}
+
+function makeBarrel({ x, kind, label, hp, reward }) {
+  const group = new THREE.Group();
+  const main = makeWoodenBarrel(1.12);
+  main.position.y = 0.78;
+  group.add(main);
+  const behind = makeWoodenBarrel(0.92);
+  behind.position.set(x > 0 ? 0.72 : -0.72, 0.64, -0.95);
+  group.add(behind);
+  const labelObj = makeLabel(
+    label,
+    kind === 'soldiers' ? '#ffffff' : '#5d3400',
+    kind === 'soldiers' ? 'rgba(20,130,255,.97)' : 'rgba(255,190,20,.97)',
+  );
+  labelObj.sprite.position.y = 2.45;
   group.add(labelObj.sprite);
-  const hpLabel = makeLabel(String(Math.ceil(hp)), '#ffffff', 'rgba(20,30,45,.68)');
-  hpLabel.sprite.scale.set(1.55, 0.78, 1);
-  hpLabel.sprite.position.y = 1.72;
+  const hpLabel = makeLabel(String(Math.ceil(hp)), '#ffffff', 'rgba(0,0,0,0)');
+  hpLabel.sprite.scale.set(1.5, 0.75, 1);
+  hpLabel.sprite.position.set(0, 0.72, 0.72);
   group.add(hpLabel.sprite);
   group.position.set(x, 0, -64);
   scene.add(group);
-  const barrel = { group, x, z: -64, kind, label, hp, maxHp: hp, reward, labelObj, hpLabel, flash: 0, body };
+  const barrel = { group, x, z: -64, kind, label, hp, maxHp: hp, reward, labelObj, hpLabel, flash: 0, body: main };
   barrels.push(barrel);
   return barrel;
 }
@@ -464,14 +565,14 @@ function spawnBarrelPair() {
 function spawnWave() {
   const s = stage();
   const count = Math.min(48, 6 + s * 3 + Math.floor(state.distance / 140));
-  const cols = Math.min(9, Math.max(5, Math.ceil(Math.sqrt(count * 1.4))));
+  const cols = Math.min(11, Math.max(5, Math.ceil(Math.sqrt(count * 1.7))));
   const centerX = (Math.random() - 0.5) * 1.4;
   for (let i = 0; i < count; i++) {
     const row = Math.floor(i / cols);
     const col = i % cols;
     enemies.push({
-      x: centerX + (col - (cols - 1) / 2) * 0.62 + (Math.random() - 0.5) * 0.12,
-      z: -64 - row * 0.68,
+      x: centerX + (col - (cols - 1) / 2) * 0.56 + (Math.random() - 0.5) * 0.1,
+      z: -64 - row * 0.58,
       hp: 1.8 + s * 1.05 + state.distance / 450,
       maxHp: 1.8 + s * 1.05 + state.distance / 450,
       speed: 0.82 + Math.random() * 0.38 + s * 0.07,
@@ -484,41 +585,60 @@ function spawnWave() {
 
 function makeBoss(index) {
   const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1.65, 20, 15), materials.redDark);
-  body.scale.set(1, 1.18, 0.9);
-  body.position.y = 2.05;
-  body.castShadow = true;
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(1.08, 18, 13), new THREE.MeshStandardMaterial({ color: 0xffb4a2, roughness: 0.75 }));
-  belly.scale.set(0.82, 1, 0.55);
-  belly.position.set(0, 1.8, 1.18);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.92, 18, 14), materials.red);
-  head.position.y = 4.15;
+  const mane = new THREE.Mesh(new THREE.SphereGeometry(1.85, 18, 14), materials.mane);
+  mane.scale.set(1.08, 1.12, 0.92);
+  mane.position.set(0, 2.75, -0.25);
+  mane.castShadow = true;
+  group.add(mane);
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(1.25, 16, 12), materials.demon);
+  torso.scale.set(1, 1.05, 0.8);
+  torso.position.set(0, 1.95, 0.55);
+  torso.castShadow = true;
+  group.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.78, 16, 12), materials.mane);
+  head.position.set(0, 3.85, 0.55);
   head.castShadow = true;
-  group.add(body, belly, head);
+  group.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 11), materials.demon);
+  face.scale.set(0.9, 0.95, 0.65);
+  face.position.set(0, 3.68, 1.05);
+  group.add(face);
   for (const side of [-1, 1]) {
-    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.15, 8), materials.white);
-    horn.position.set(side * 0.72, 4.95, 0);
-    horn.rotation.z = side * -0.55;
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 1.5, 5, 9), materials.redDark);
-    arm.position.set(side * 1.85, 2.35, 0.2);
-    arm.rotation.z = side * 0.55;
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.5, 8), materials.stoneLight);
+    horn.position.set(side * 0.85, 4.55, 0.25);
+    horn.rotation.z = side * -0.85;
+    horn.castShadow = true;
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.72, 12, 9), materials.steel);
+    pad.scale.set(1, 0.72, 1);
+    pad.position.set(side * 1.72, 3.35, 0.25);
+    pad.castShadow = true;
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.52, 1.7, 5, 10), materials.demon);
+    arm.position.set(side * 2.15, 1.95, 0.55);
+    arm.rotation.z = side * 0.38;
     arm.castShadow = true;
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 9, 7), materials.white);
-    eye.position.set(side * 0.34, 4.32, 0.84);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), materials.gun);
-    pupil.position.set(side * 0.34, 4.32, 0.97);
-    group.add(horn, arm, eye, pupil);
+    const fist = new THREE.Mesh(new THREE.SphereGeometry(0.68, 13, 10), materials.redDark);
+    fist.position.set(side * 2.55, 0.72, 0.85);
+    fist.castShadow = true;
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.44, 0.95, 5, 10), materials.demon);
+    leg.position.set(side * 0.78, 0.72, 0.35);
+    leg.rotation.z = side * 0.18;
+    leg.castShadow = true;
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), materials.glowRed);
+    eye.position.set(side * 0.26, 3.88, 1.42);
+    group.add(horn, pad, arm, fist, leg, eye);
   }
-  const club = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.48, 2.6, 9), materials.woodDark);
-  club.position.set(2.65, 2.5, 0.45);
-  club.rotation.z = -0.75;
-  club.castShadow = true;
-  group.add(club);
-  group.position.set(0, 0, -66);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.06), materials.glowRed);
+  mouth.position.set(0, 3.42, 1.48);
+  group.add(mouth);
+  const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.85, 10), materials.stoneDark);
+  skirt.position.set(0, 1.05, 0.45);
+  group.add(skirt);
+  group.scale.setScalar(1.18);
+  group.position.set(0, 0, -50);
   scene.add(group);
-  const hp = [380, 820, 1450][index] || 1700;
+  const hp = [1150, 2700, 5000][index] || 6000;
   state.boss = {
-    group, x: 0, z: -66, hp, maxHp: hp, index, flash: 0, attackTimer: 0,
+    group, x: 0, z: -50, hp, maxHp: hp, index, flash: 0, attackTimer: 0,
     name: ['ענק הגשר', 'מפלצת הנהר', 'מלך האדומים'][index] || 'בוס',
   };
   ui.bossName.textContent = state.boss.name;
@@ -562,7 +682,7 @@ function damageBarrel(barrel, damage, hitPosition) {
   barrel.hp -= damage;
   barrel.flash = 0.09;
   barrel.hpLabel.draw(String(Math.max(0, Math.ceil(barrel.hp))), '#ffffff', 'rgba(20,30,45,.68)');
-  floater(hitPosition, `-${Math.round(damage)}`, '#fff36b', 17);
+  if (Math.random() < 0.2) floater(hitPosition, `-${Math.round(damage)}`, '#fff36b', 17);
   if (barrel.hp <= 0) {
     applyReward(barrel);
     removeBarrel(barrel);
@@ -599,7 +719,7 @@ function damageBoss(damage, hitPosition) {
   if (!boss) return;
   boss.hp -= damage;
   boss.flash = 0.07;
-  floater(hitPosition, `-${Math.round(damage)}`, '#ffe45e', 19);
+  if (Math.random() < 0.16) floater(hitPosition, `-${Math.round(damage)}`, '#ffe45e', 19);
   if (boss.hp <= 0) {
     feedback('large', boss.group.position.clone().setY(2.4), 0xff8a3d);
     audio.boom();
@@ -617,13 +737,13 @@ function damageBoss(damage, hitPosition) {
 
 function fire() {
   const { positions } = formationPositions(state.soldiers);
-  const shooters = positions.filter((p) => p.row === 0).slice(0, 14);
+  const shooters = [...positions].sort((a, b) => a.z - b.z).slice(0, 16);
   for (const shooter of shooters) {
-    if (bullets.length >= 250) break;
+    if (bullets.length >= 270) break;
     bullets.push({
       x: state.squadX + shooter.x,
-      y: 1.05,
-      z: shooter.z - 0.65,
+      y: 1.12,
+      z: shooter.z - 0.8,
       damage: state.attack,
     });
   }
@@ -660,7 +780,7 @@ function startGame() {
   Object.assign(state, {
     mode: 'playing', time: 0, distance: 0, soldiers: 10, attack: 1, rate: 2.6,
     level: 1, score: 0, kills: 0, barrelsBroken: 0, squadX: 0, targetX: 0,
-    squadVelocity: 0, fireTimer: 0.15, nextBarrels: 18, nextWave: 82,
+    squadVelocity: 0, fireTimer: 0.15, nextBarrels: 16, nextWave: 58,
     bossIndex: 0, trauma: 0, hitStop: 0, hurtFlash: 0,
   });
   ui.overlay.hidden = true;
@@ -733,11 +853,11 @@ function updatePlayer(dt) {
 function updateSpawns() {
   if (!state.boss && state.distance >= state.nextBarrels) {
     spawnBarrelPair();
-    state.nextBarrels += 54;
+    state.nextBarrels += 42;
   }
   if (!state.boss && state.distance >= state.nextWave) {
     spawnWave();
-    state.nextWave += 82;
+    state.nextWave += 64;
   }
   if (!state.boss && state.bossIndex < BOSS_DISTANCES.length
       && state.distance >= BOSS_DISTANCES[state.bossIndex]) {
@@ -784,8 +904,8 @@ function updateEntities(dt, worldSpeed) {
 
   if (state.boss) {
     const boss = state.boss;
-    const desiredZ = -13.5;
-    if (boss.z < desiredZ) boss.z += Math.min(5.4, (desiredZ - boss.z) * 0.55 + 1.2) * dt;
+    const desiredZ = -11.5;
+    if (boss.z < desiredZ) boss.z += Math.min(9, (desiredZ - boss.z) * 0.55 + 1.2) * dt;
     boss.x = Math.sin(state.time * 0.55) * 1.15;
     boss.flash = Math.max(0, boss.flash - dt);
     boss.group.position.set(boss.x, Math.abs(Math.sin(state.time * 3.2)) * 0.16, boss.z);
@@ -805,7 +925,7 @@ function updateBullets(dt) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const bullet = bullets[i];
     bullet.z -= 38 * dt;
-    let consumed = bullet.z < -72;
+    let consumed = bullet.z < -48;
     const hitPosition = new THREE.Vector3(bullet.x, bullet.y, bullet.z);
 
     if (!consumed && state.boss && Math.abs(bullet.z - state.boss.z) < 1.35
@@ -857,32 +977,48 @@ function updateParticles(dt) {
   }
 }
 
-function renderUnits(meshes, units, isPlayer) {
+function setPart(mesh, i, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+  dummy.position.set(x, y, z);
+  dummy.rotation.set(rx, ry, rz);
+  dummy.scale.set(sx, sy, sz);
+  dummy.updateMatrix();
+  mesh.setMatrixAt(i, dummy.matrix);
+}
+
+function renderKnights(units) {
   const visible = Math.min(units.length, MAX_VISUAL_UNITS);
-  meshes.body.count = meshes.head.count = meshes.gun.count = visible;
+  for (const mesh of Object.values(playerMeshes)) mesh.count = visible;
   for (let i = 0; i < visible; i++) {
     const unit = units[i];
-    const bob = Math.abs(Math.sin(state.time * 11 + (unit.phase || i * 0.73))) * 0.13;
-    const flashScale = unit.flash > 0 ? 1.16 : 1;
-    dummy.position.set(unit.x, 0.68 + bob, unit.z);
-    dummy.rotation.set(0.08, isPlayer ? Math.PI : 0, isPlayer ? -state.squadVelocity * 0.035 : 0);
-    dummy.scale.setScalar(flashScale * 1.16);
-    dummy.updateMatrix();
-    meshes.body.setMatrixAt(i, dummy.matrix);
-
-    dummy.position.y = 1.42 + bob;
-    dummy.updateMatrix();
-    meshes.head.setMatrixAt(i, dummy.matrix);
-
-    dummy.position.set(unit.x + (isPlayer ? 0.28 : -0.28), 0.98 + bob, unit.z + (isPlayer ? -0.42 : 0.42));
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.setScalar(1);
-    dummy.updateMatrix();
-    meshes.gun.setMatrixAt(i, dummy.matrix);
+    const bob = Math.abs(Math.sin(state.time * 12 + unit.phase)) * 0.11;
+    const sway = Math.sin(state.time * 12 + unit.phase) * 0.07 - state.squadVelocity * 0.03;
+    const sc = unit.flash > 0 ? 1.14 : 1;
+    setPart(playerMeshes.cape, i, unit.x, 0.58 + bob, unit.z + 0.2, 0.22, 0, sway, sc, sc, sc * 0.62);
+    setPart(playerMeshes.torso, i, unit.x, 0.82 + bob, unit.z, 0.1, 0, sway, sc, sc, sc);
+    setPart(playerMeshes.helmet, i, unit.x, 1.34 + bob, unit.z - 0.04, 0, 0, sway, sc, sc * 1.12, sc);
+    setPart(playerMeshes.plume, i, unit.x, 1.56 + bob, unit.z + 0.05, -0.3, 0, sway, sc, sc, sc);
+    setPart(playerMeshes.shield, i, unit.x - 0.36, 0.84 + bob, unit.z - 0.2, 0, 0.35, sway, sc, sc, sc);
+    setPart(playerMeshes.stock, i, unit.x + 0.2, 1.06 + bob, unit.z - 0.5, 0, 0, 0, sc, sc, sc);
+    setPart(playerMeshes.bow, i, unit.x + 0.2, 1.1 + bob, unit.z - 0.95, Math.PI / 2.15, 0, 0, sc, sc, sc);
   }
-  meshes.body.instanceMatrix.needsUpdate = true;
-  meshes.head.instanceMatrix.needsUpdate = true;
-  meshes.gun.instanceMatrix.needsUpdate = true;
+  for (const mesh of Object.values(playerMeshes)) mesh.instanceMatrix.needsUpdate = true;
+}
+
+function renderEnemies(units) {
+  const visible = Math.min(units.length, MAX_VISUAL_UNITS);
+  for (const mesh of Object.values(enemyMeshes)) mesh.count = visible;
+  for (let i = 0; i < visible; i++) {
+    const unit = units[i];
+    const bob = Math.abs(Math.sin(state.time * 13 + (unit.phase || i))) * 0.12;
+    const sway = Math.sin(state.time * 13 + (unit.phase || i)) * 0.09;
+    const sc = (unit.flash > 0 ? 1.18 : 1) * 1.05;
+    setPart(enemyMeshes.robe, i, unit.x, 0.56 + bob, unit.z, -0.12, 0, sway, sc, sc, sc * 0.8);
+    setPart(enemyMeshes.hood, i, unit.x, 1.3 + bob, unit.z, 0, 0, sway, sc, sc * 1.1, sc);
+    setPart(enemyMeshes.mask, i, unit.x, 1.24 + bob, unit.z + 0.21, 0, 0, sway, sc, sc, sc * 0.55);
+    setPart(enemyMeshes.mouth, i, unit.x, 1.16 + bob, unit.z + 0.34, 0, 0, sway, sc, sc, sc);
+    setPart(enemyMeshes.spear, i, unit.x + 0.34, 0.98 + bob, unit.z + 0.34, 0.35, 0, 0, sc, sc, sc);
+  }
+  for (const mesh of Object.values(enemyMeshes)) mesh.instanceMatrix.needsUpdate = true;
 }
 
 function renderDynamic() {
@@ -893,18 +1029,21 @@ function renderDynamic() {
     phase: i * 0.73,
     flash: state.hurtFlash,
   }));
-  renderUnits(playerMeshes, state.soldiers > 0 ? playerUnits : [], true);
-  renderUnits(enemyMeshes, enemies, false);
+  renderKnights(state.soldiers > 0 ? playerUnits : []);
+  renderEnemies(enemies);
 
-  bulletMesh.count = Math.min(bullets.length, 260);
-  bullets.slice(0, 260).forEach((bullet, i) => {
+  bulletMesh.count = Math.min(bullets.length, 280);
+  const bulletColor = state.level >= 3 ? 0xff2fd6 : state.level >= 2 ? 0xff6a00 : 0xff9500;
+  bullets.slice(0, 280).forEach((bullet, i) => {
     dummy.position.set(bullet.x, bullet.y, bullet.z);
     dummy.rotation.set(Math.PI / 2, 0, 0);
-    dummy.scale.set(1, 1, 2.6);
+    dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     bulletMesh.setMatrixAt(i, dummy.matrix);
+    bulletMesh.setColorAt(i, tempColor.setHex(bulletColor));
   });
   bulletMesh.instanceMatrix.needsUpdate = true;
+  if (bulletMesh.instanceColor) bulletMesh.instanceColor.needsUpdate = true;
 
   particleMesh.count = Math.min(particles.length, 320);
   particles.slice(0, 320).forEach((particle, i) => {
@@ -920,9 +1059,9 @@ function renderDynamic() {
 
   let postIndex = 0;
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 32; i++) {
-      const z = 16 - ((i * 4.2 + state.distance) % 134);
-      dummy.position.set(side * 5.15, 0.62, z);
+    for (let i = 0; i < 36; i++) {
+      const z = 18 - ((i * 4.4 + state.distance) % 158);
+      dummy.position.set(side * 5.35, 1.02, z);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
@@ -931,23 +1070,18 @@ function renderDynamic() {
   }
   postMesh.instanceMatrix.needsUpdate = true;
 
-  tempVector.set(state.squadX, 3.15, 4.2).project(camera);
+  tempVector.set(state.squadX, 3.4, 4.6).project(camera);
   ui.squadCount.style.left = `${(tempVector.x * 0.5 + 0.5) * innerWidth}px`;
   ui.squadCount.style.top = `${(-tempVector.y * 0.5 + 0.5) * innerHeight}px`;
   ui.squadCount.style.color = state.hurtFlash > 0 ? '#d90429' : '#0757c9';
 }
 
 function updateScenery(dt, worldSpeed) {
-  deckTexture.offset.y = (state.distance / 10.55) % 1;
+  deckTexture.offset.y = (state.distance / 12.5) % 1;
+  waterTexture.offset.y = (state.distance / 26) % 1;
   for (const item of scenery) {
-    const isCloud = item.position.y > 12;
-    item.position.z += worldSpeed * dt * (isCloud ? 0.22 : 0.92);
-    if (item.position.z > 28) {
-      item.position.z = isCloud ? -135 : -155 - Math.random() * 25;
-      if (!isCloud && Math.abs(item.position.x) < 25) {
-        item.position.x = (item.position.x < 0 ? -1 : 1) * (8 + Math.random() * 13);
-      }
-    }
+    item.position.z += worldSpeed * dt;
+    if (item.position.z > 34) item.position.z -= 138;
   }
 }
 
@@ -986,7 +1120,7 @@ function simulate(rawDt) {
     cameraBase.y + (Math.random() - 0.5) * shake,
     cameraBase.z,
   );
-  camera.lookAt(state.squadX * 0.45, 0, -10);
+  camera.lookAt(state.squadX * 0.45, 0, -10.5);
   renderDynamic();
 
   hudTimer -= rawDt;
@@ -1000,14 +1134,14 @@ function resize() {
   const aspect = innerWidth / innerHeight;
   camera.aspect = aspect;
   if (aspect < 0.72) {
-    camera.fov = 64;
-    cameraBase.set(0, 14.6, 19.8);
+    camera.fov = 58;
+    cameraBase.set(0, 16.8, 15.8);
   } else if (aspect < 1.05) {
-    camera.fov = 60;
-    cameraBase.set(0, 13.4, 18.2);
+    camera.fov = 54;
+    cameraBase.set(0, 16.2, 16.2);
   } else {
-    camera.fov = 55;
-    cameraBase.set(0, 12.4, 17.5);
+    camera.fov = 50;
+    cameraBase.set(0, 15.4, 17);
   }
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
