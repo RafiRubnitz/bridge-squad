@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#79c7f2">
+  <title>חוליית הגשר</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game" aria-label="משחק חוליית הגשר"></canvas>
+
+  <div id="hud" aria-live="polite">
+    <div class="hud-top">
+      <div class="stat"><span>חיילים</span><strong id="soldiers">10</strong></div>
+      <div class="stat"><span>נזק</span><strong id="attack">1</strong></div>
+      <div class="stat"><span>קצב</span><strong id="rate">2.6</strong></div>
+      <div class="stat"><span>ניקוד</span><strong id="score">0</strong></div>
+    </div>
+
+    <div id="progress-wrap" aria-label="התקדמות במסלול">
+      <div id="progress"></div>
+      <span id="stage">שלב 1</span>
+    </div>
+
+    <div id="boss-wrap" hidden>
+      <div id="boss-name">בוס</div>
+      <div id="boss-bar"><div id="boss-fill"></div></div>
+      <div id="boss-hp"></div>
+    </div>
+
+    <div id="squad-count">10</div>
+    <div id="toast" role="status"></div>
+    <div id="floaters" aria-hidden="true"></div>
+
+    <div class="hud-actions">
+      <button id="pause" type="button" aria-label="השהיה">II</button>
+      <button id="sound" type="button" aria-label="כיבוי צליל">צליל</button>
+    </div>
+  </div>
+
+  <section id="overlay">
+    <div class="panel">
+      <p class="eyebrow">משחק יריות והמון חיילים</p>
+      <h1>חוליית הגשר</h1>
+      <p id="overlay-text">
+        גררו ימינה ושמאלה כדי לכוון את החוליה. ירו בחביות הכחולות כדי לגדול,
+        בחביות הזהב כדי להתחזק, ואל תתנו לאדומים להגיע אליכם.
+      </p>
+      <div class="legend" aria-label="מקרא">
+        <span><i class="dot blue"></i>עוד חיילים</span>
+        <span><i class="dot gold"></i>שדרוג נשק</span>
+        <span><i class="dot red"></i>אויבים ובוסים</span>
+      </div>
+      <button id="start" type="button">מתחילים</button>
+      <p id="best"></p>
+      <p class="controls">מגע או עכבר לגרירה · חצים או A/D במקלדת</p>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
